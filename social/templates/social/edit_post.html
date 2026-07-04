@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card shadow p-4">
+
+    <h3 class="mb-4">
+        Edit Post
+    </h3>
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <textarea
+            name="content"
+            class="form-control"
+            rows="4"
+            required>{{ post.content }}</textarea>
+
+        <div class="mt-3">
+
+            <input
+                type="file"
+                name="image"
+                class="form-control">
+
+        </div>
+
+        {% if post.image %}
+
+        <img src="{{ post.image.url }}"
+             class="img-fluid rounded mt-3"
+             width="250">
+
+        {% endif %}
+
+        <button class="btn btn-success mt-3">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card shadow p-4 mb-4">
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <textarea
+            name="content"
+            class="form-control"
+            rows="3"
+            placeholder="What's on your mind?"
+            required></textarea>
+
+        <div class="mt-3">
+            <input
+                type="file"
+                name="image"
+                class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            Post
+        </button>
+
+    </form>
+
+</div>
+
+{% for post in posts %}
+
+<div class="card shadow mb-4">
+
+    <div class="card-body">
+
+        <!-- User Details -->
+        <div class="d-flex align-items-center">
+
+            <img src="{{ post.user.profile.profile_pic.url }}"
+                 width="60"
+                 height="60"
+                 class="rounded-circle me-3">
+
+            <div class="flex-grow-1">
+
+                <h5 class="mb-0">
+                    <a href="{% url 'user_profile' post.user.username %}"
+                       class="text-decoration-none">
+                        {{ post.user.username }}
+                    </a>
+                </h5>
+
+                <p class="text-muted mb-1">
+                    {{ post.user.profile.bio }}
+                </p>
+
+                <small class="text-muted">
+                    Followers : {{ post.user.followers.count }}
+                    &nbsp; | &nbsp;
+                    Following : {{ post.user.following.count }}
+                </small>
+
+                <br>
+
+                <small class="text-muted">
+                    {{ post.created_at|timesince }} ago
+                </small>
+
+            </div>
+
+            {% if post.user != request.user %}
+
+                <a href="{% url 'user_profile' post.user.username %}"
+                   class="btn btn-outline-primary btn-sm">
+                    View Profile
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <hr>
+
+        <!-- Post Content -->
+
+        <p class="mt-3">
+            {{ post.content }}
+        </p>
+
+        {% if post.image %}
+
+            <img src="{{ post.image.url }}"
+                 class="img-fluid rounded mb-3"
+                 alt="Post Image">
+
+        {% endif %}
+
+        {% if post.user == request.user %}
+
+            <a href="{% url 'edit_post' post.id %}"
+               class="btn btn-warning btn-sm">
+                ✏️ Edit
+            </a>
+
+            <form action="{% url 'delete_post' post.id %}"
+                  method="POST"
+                  style="display:inline;">
+
+                {% csrf_token %}
+
+                <button class="btn btn-danger btn-sm">
+                    🗑 Delete
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        <hr>
+
+        <!-- Like -->
+
+        <form action="{% url 'like_post' post.id %}" method="POST">
+
+            {% csrf_token %}
+
+            <button class="btn btn-outline-danger btn-sm">
+
+                {% if request.user in post.likes.all %}
+                    ❤️ Unlike
+                {% else %}
+                    🤍 Like
+                {% endif %}
+
+                ({{ post.likes.count }})
+
+            </button>
+
+        </form>
+
+        <hr>
+
+        <!-- Comments -->
+
+        <h6>Comments</h6>
+
+        {% for comment in post.comments.all %}
+
+            <div class="border rounded p-2 mb-2">
+
+                <strong>{{ comment.user.username }}</strong>
+
+                <p class="mb-1">
+                    {{ comment.text }}
+                </p>
+
+                <small class="text-muted">
+                    {{ comment.created_at|timesince }} ago
+                </small>
+
+                {% if comment.user == request.user %}
+
+                    <br>
+
+                    <a href="{% url 'delete_comment' comment.id %}"
+                       class="btn btn-sm btn-outline-danger mt-2">
+                        Delete
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-muted">
+                No comments yet.
+            </p>
+
+        {% endfor %}
+
+        <hr>
+
+        <!-- Add Comment -->
+
+        <form action="{% url 'add_comment' post.id %}" method="POST">
+
+            {% csrf_token %}
+
+            <div class="input-group">
+
+                <input
+                    type="text"
+                    name="text"
+                    class="form-control"
+                    placeholder="Write a comment..."
+                    required>
+
+                <button class="btn btn-primary">
+                    Comment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="alert alert-info">
+    No posts yet. Be the first one to share something!
+</div>
+
+{% endfor %}
+
+{% endblock %}

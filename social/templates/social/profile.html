@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="card shadow p-4">
+
+    <div class="text-center">
+
+        <img src="{{ profile.profile_pic.url }}"
+             class="rounded-circle border"
+             width="150"
+             height="150"
+             style="object-fit: cover;">
+
+        <h2 class="mt-3">
+            {{ profile.user.username }}
+        </h2>
+
+        <p class="text-muted">
+            {% if profile.bio %}
+                {{ profile.bio }}
+            {% else %}
+                No bio yet.
+            {% endif %}
+        </p>
+
+        {% if profile.user != request.user %}
+
+            <form method="POST"
+                  action="{% url 'follow_user' profile.user.username %}">
+
+                {% csrf_token %}
+
+                {% if is_following %}
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Unfollow
+                    </button>
+                {% else %}
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Follow
+                    </button>
+                {% endif %}
+
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'edit_profile' %}"
+               class="btn btn-warning">
+                Edit Profile
+            </a>
+
+        {% endif %}
+
+        <hr>
+
+        <div class="row text-center">
+
+            <div class="col">
+                <h5>{{ posts.count }}</h5>
+                <small class="text-muted">Posts</small>
+            </div>
+
+            <div class="col">
+                <h5>{{ followers_count }}</h5>
+                <small class="text-muted">Followers</small>
+            </div>
+
+            <div class="col">
+                <h5>{{ following_count }}</h5>
+                <small class="text-muted">Following</small>
+            </div>
+            <div class="col">
+                <h5>{{ likes_received }}</h5>
+                <small>Likes</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="mt-4">
+
+    <h4 class="mb-3">
+        Posts
+    </h4>
+
+    {% for post in posts %}
+
+    <div class="card shadow-sm mb-3">
+
+        <div class="card-body">
+
+            <p>{{ post.content }}</p>
+
+            {% if post.image %}
+                <img src="{{ post.image.url }}"
+                     class="img-fluid rounded mb-3">
+            {% endif %}
+
+            <small class="text-muted">
+                {{ post.created_at|timesince }} ago            </small>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="alert alert-secondary text-center">
+        No posts yet.
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}
