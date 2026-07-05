@@ -77,17 +77,7 @@ def edit_profile(request):
         }
     )
     
-@login_required
-def like_post(request, post_id):
 
-    post = Post.objects.get(id=post_id)
-
-    if request.user in post.likes.all():
-        post.likes.remove(request.user)
-    else:
-        post.likes.add(request.user)
-
-    return redirect("/")
 
 @login_required
 def add_comment(request, post_id):

@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from django.contrib.auth.views import LogoutView
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -31,4 +32,13 @@ urlpatterns = [
     views.edit_post,
     name="edit_post"
 ),
+
+
+    
+    path(
+        "logout/",
+        LogoutView.as_view(next_page="login"),
+        name="logout",
+    ),
+    
 ]

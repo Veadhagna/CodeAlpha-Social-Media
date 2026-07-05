@@ -44,10 +44,12 @@
                     ✏️ Edit Profile
                 </a>
 
-                <a href="{% url 'logout' %}"
-                   class="btn btn-danger btn-sm">
-                    Logout
-                </a>
+                <form action="{% url 'logout' %}" method="POST" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">
+        Logout
+    </button>
+</form>
 
             {% else %}
 
